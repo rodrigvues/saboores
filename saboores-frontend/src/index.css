@@ -1,0 +1,23 @@
+/*
+ * Tailwind v4 — carregamos apenas o tema e as utilities (SEM o preflight),
+ * para que o reset do Tailwind não sobrescreva os estilos do Mantine.
+ * O Mantine é o design system principal (ver src/main.tsx).
+ */
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  /* Work Sans é uma fonte variável com optical sizing. */
+  font-optical-sizing: auto;
+}

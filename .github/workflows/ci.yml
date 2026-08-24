@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Um push novo cancela o CI do anterior no mesmo branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend (lint · typecheck · motor)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: saboores-backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: saboores-backend/package-lock.json
+
+      - run: npm ci
+
+      # O tsc precisa dos tipos do client, gerados a partir do schema.
+      - run: npx prisma generate
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:engine
+
+  frontend:
+    name: Frontend (lint · typecheck · testes · build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: saboores-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: saboores-frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test
+      - run: npm run build
+
+  docker:
+    name: Docker (build das imagens)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # Só valida que os Dockerfiles buildam; não publica nada em registry.
+      - name: Build backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./saboores-backend
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Build frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./saboores-frontend
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

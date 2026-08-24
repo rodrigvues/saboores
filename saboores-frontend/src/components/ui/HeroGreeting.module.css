@@ -1,0 +1,98 @@
+/*
+ * Hero de boas-vindas da tela inicial. Tipografia controlada inteiramente aqui
+ * (elementos semânticos <h1>/<p>) para colorir só o nome do usuário e animar o
+ * "carregando" do título. Cores via tokens do Mantine para padronizar a paleta.
+ */
+
+.hero {
+  margin-bottom: var(--mantine-spacing-xl);
+}
+
+/* Reserva a altura da linha do título para a troca pelos pontos ser limpa
+   (sem "pulo" ao revelar) — dá a sensação de algo fixo/estruturado. */
+.headline {
+  display: flex;
+  align-items: center;
+  min-height: clamp(2.4rem, 7vw, 4rem);
+}
+
+.greeting {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-size: clamp(1.9rem, 5.5vw, 3.25rem);
+  /* Tudo preto; só o nome ganha a cor da marca (classe .name). Sem gradiente. */
+  color: var(--mantine-color-black);
+  animation: hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* O nome do usuário — único trecho na cor da marca (laranja sólido). */
+.name {
+  color: var(--mantine-color-saboores-6);
+}
+
+.subtitle {
+  margin: 0.35rem 0 0;
+  max-width: 36rem;
+  color: var(--mantine-color-gray-6);
+  font-size: clamp(0.95rem, 2.4vw, 1.15rem);
+}
+
+/* Animação de "carregando" do título: três pontos pretos em sobe-e-desce,
+   ocupando a própria linha do título. */
+.dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 1em;
+  color: var(--mantine-color-black);
+}
+
+.dots span {
+  width: clamp(0.5rem, 1.4vw, 0.72rem);
+  height: clamp(0.5rem, 1.4vw, 0.72rem);
+  border-radius: 9999px;
+  background-color: currentColor;
+  animation: hero-bounce 1.2s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes hero-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-0.4rem);
+    opacity: 1;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Respeita quem prefere menos movimento: sem animações. */
+@media (prefers-reduced-motion: reduce) {
+  .greeting,
+  .dots span {
+    animation: none;
+  }
+}

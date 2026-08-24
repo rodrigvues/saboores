@@ -1,0 +1,20 @@
+# Nunca envie segredos nem artefatos locais para o contexto de build.
+.env
+.env.*
+!.env.example
+
+node_modules
+dist
+coverage
+.prisma
+src/generated
+
+.git
+.gitignore
+.vscode
+.idea
+
+*.log
+Dockerfile
+.dockerignore
+README.md

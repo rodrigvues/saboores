@@ -1,0 +1,32 @@
+/* Gatilho clicável do resumo de participantes (no cabeçalho da rodada). */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px 6px 8px;
+  border: 1px solid var(--mantine-color-gray-2);
+  border-radius: 999px;
+  background-color: var(--mantine-color-white);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    transform 120ms ease;
+}
+
+.trigger:hover {
+  background-color: var(--mantine-color-gray-0);
+  border-color: var(--mantine-color-saboores-3);
+}
+
+.trigger:active {
+  transform: scale(0.99);
+}
+
+.chevron {
+  color: var(--mantine-color-gray-5);
+  transition: transform 120ms ease;
+}
+
+.trigger:hover .chevron {
+  transform: translateX(2px);
+  color: var(--mantine-color-saboores-6);
+}

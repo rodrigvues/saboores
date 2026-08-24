@@ -1,0 +1,48 @@
+# ── Segredos: a regra mais importante deste arquivo ──────────
+# Só o *.example é versionado. Nunca commite um .env de verdade.
+.env
+.env.*
+!.env.example
+
+# Chaves e certificados, em qualquer lugar do repo.
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+
+# ── Dependências e builds ────────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Prisma
+.prisma/
+**/src/generated/
+
+# ── Dumps e artefatos de banco ───────────────────────────────
+*.sql.gz
+*.dump
+*.sqlite
+*.sqlite3
+
+# ── Editores e SO ────────────────────────────────────────────
+.vscode/
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.suo
+*.swp
+
+# ── Logs ─────────────────────────────────────────────────────
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

@@ -1,0 +1,92 @@
+# Sobe o Saboores completo: Postgres + API + SPA.
+#
+#   cp .env.example .env   # gere um JWT_SECRET (instruções no .env.example)
+#   docker compose up --build
+#
+# App:    http://localhost:8080
+# API:    http://localhost:3333/health
+# Banco:  localhost:5432
+name: saboores
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-saboores}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-saboores}
+      POSTGRES_DB: ${POSTGRES_DB:-saboores}
+    ports:
+      # Exposto só para facilitar inspeção local (psql, DBeaver, Prisma Studio).
+      # Em qualquer ambiente compartilhado, remova este mapeamento.
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-saboores} -d ${POSTGRES_DB:-saboores}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./saboores-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3333
+      DATABASE_URL: postgresql://${POSTGRES_USER:-saboores}:${POSTGRES_PASSWORD:-saboores}@db:5432/${POSTGRES_DB:-saboores}?schema=public
+
+      # Obrigatório: sem isso o container não sobe (e é proposital).
+      JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no arquivo .env da raiz — veja o .env.example}
+
+      # O compose serve HTTP puro em localhost, então o cookie de refresh não
+      # pode exigir Secure — senão o navegador o descarta e o login não persiste.
+      # Em produção (HTTPS), remova esta linha e deixe o default ligar o Secure.
+      COOKIE_SECURE: "false"
+
+      # SPA e API na mesma origem (o nginx faz o proxy), logo CORS fica vazio.
+      CORS_ORIGIN: ""
+      APP_URL: http://localhost:${FRONTEND_PORT:-8080}
+
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}
+      ALLOWED_EMAIL_DOMAIN: ${ALLOWED_EMAIL_DOMAIN:-}
+
+      # Cron de notificações desligado por padrão: sem transporte de e-mail
+      # configurado ele só geraria ruído no log.
+      JOBS_ENABLED: ${JOBS_ENABLED:-false}
+      GMAIL_USER: ${GMAIL_USER:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+
+      # Uploads (avatar / evidência de custo) — opcionais. Sem eles, só os
+      # uploads falham, com mensagem clara; o resto do app funciona.
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+
+      # Popula sabores padrão e perguntas de preferência no primeiro start.
+      RUN_SEED: ${RUN_SEED:-true}
+    ports:
+      - "${BACKEND_PORT:-3333}:3333"
+
+  frontend:
+    build:
+      context: ./saboores-frontend
+      args:
+        # VITE_* é build time: mudar qualquer uma exige `--build` de novo.
+        VITE_ALLOWED_EMAIL_DOMAIN: ${ALLOWED_EMAIL_DOMAIN:-}
+        VITE_PIX_KEY: ${VITE_PIX_KEY:-}
+        VITE_PIX_QR_URL: ${VITE_PIX_QR_URL:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_ORIGIN: http://backend:3333
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+
+volumes:
+  postgres-data:

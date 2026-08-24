@@ -1,0 +1,21 @@
+# Nunca envie segredos nem artefatos locais para o contexto de build.
+# (As VITE_* chegam por --build-arg, definidas no docker-compose.yml.)
+.env
+.env.*
+!.env.example
+
+node_modules
+dist
+dist-ssr
+coverage
+docs
+
+.git
+.gitignore
+.vscode
+.idea
+
+*.log
+Dockerfile
+.dockerignore
+README.md

@@ -1,0 +1,90 @@
+/*
+ * Barra de navegação inferior (mobile), estilo Instagram/TikTok: ícones com
+ * rótulo e o botão "Criar" central, elevado e sempre laranja.
+ */
+
+.bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  height: 60px;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background-color: var(--mantine-color-white);
+  border-top: 1px solid var(--mantine-color-gray-2);
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+}
+
+.item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 60px;
+  color: var(--mantine-color-gray-6);
+  text-decoration: none;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: color 120ms ease;
+}
+
+.item[data-active='true'] {
+  color: var(--mantine-color-saboores-6);
+}
+
+.item:active {
+  transform: scale(0.94);
+}
+
+.label {
+  line-height: 1;
+}
+
+/* Slot e botão central "Criar" (elevado). */
+.centerSlot {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-decoration: none;
+  transform: translateY(-16px);
+}
+
+.centerCircle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background-color: var(--mantine-color-saboores-6);
+  color: var(--mantine-color-white);
+  border: 3px solid var(--mantine-color-white);
+  box-shadow: 0 6px 16px rgba(253, 126, 20, 0.45);
+  transition: transform 120ms ease;
+}
+
+.center:active .centerCircle {
+  transform: scale(0.93);
+}
+
+.centerLabel {
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--mantine-color-saboores-6);
+}

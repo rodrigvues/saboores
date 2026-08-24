@@ -1,0 +1,23 @@
+# O repo é normalizado em LF. Sem isso, quem tem `core.autocrlf=true` (padrão do
+# Git for Windows) acaba commitando CRLF — e um shell script com CRLF quebra
+# dentro do container ("bad interpreter").
+* text=auto eol=lf
+
+# Precisam ser LF de qualquer jeito.
+*.sh              text eol=lf
+Dockerfile        text eol=lf
+*.template        text eol=lf
+
+# Binários: nunca converter.
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.pdf  binary
+
+# Lockfiles poluem o diff das PRs sem agregar nada à revisão.
+package-lock.json -diff linguist-generated

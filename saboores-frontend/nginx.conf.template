@@ -1,0 +1,57 @@
+# Template processado por envsubst no start do container (imagem oficial do
+# nginx). Só `${BACKEND_ORIGIN}` é substituído — ver NGINX_ENVSUBST_FILTER no
+# Dockerfile; as variáveis com `$` sem chaves são do próprio nginx.
+server {
+    listen 80;
+    server_name _;
+
+    root  /usr/share/nginx/html;
+    index index.html;
+
+    server_tokens off;
+
+    # Headers básicos. CSP fica de fora de propósito: o app usa Google Fonts e
+    # estilos inline do Mantine, então uma política correta exige ajuste fino —
+    # melhor definir no provedor de hospedagem, junto com o HSTS.
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/javascript application/json image/svg+xml;
+
+    client_max_body_size 8m;
+
+    # API na mesma origem: espelha o proxy do Vite em dev e o rewrite da Vercel
+    # em produção. A barra final no proxy_pass remove o prefixo /api.
+    # Assim o cookie de refresh continua first-party e não há CORS no caminho.
+    location /api/ {
+        proxy_pass         ${BACKEND_ORIGIN}/;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
+    # Assets do Vite têm hash no nome → cache longo.
+    # Só `expires` aqui: um `add_header` neste bloco descartaria os headers de
+    # segurança herdados do server (regra de herança do add_header no nginx).
+    location /assets/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+
+    # O index.html aponta para os assets novos, então nunca fica em cache.
+    location = /index.html {
+        expires -1;
+    }
+
+    # SPA: rota desconhecida volta para o index (quem resolve é o React Router).
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
